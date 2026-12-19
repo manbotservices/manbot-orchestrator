@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ManBot">
+<meta name="description" content="ManBot Orchestrator — one hub for all 27 ManBot modules. Chat-first teaching, custom bundle builder, free first Beta month by email.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="manbot-avatar.webp">
+<link rel="apple-touch-icon" href="manbot-avatar.webp">
+<title>ManBot Orchestrator — One Hub, 27 Modules</title>
+<style>
+:root{
+  --navy:#0b1f4a;--navy2:#122e66;--red:#b22234;--red2:#d63a4e;--white:#fff;
+  --gold:#f5c542;--ink:#101828;--muted:#5b6b82;--line:#d7e0ee;--bg:#eef2f8;
+  --charcoal:#14161c;--neon:#37f2c8;--neon2:#ff4fd8;--ok:#147a3d;--warn:#8a5a00;
+  --radius:16px;--shadow:0 8px 24px rgba(11,31,74,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 48px}
+a{color:var(--navy2)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Header */
+header.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 62%,var(--red) 130%);color:#fff;padding:22px 0 0;position:relative;overflow:hidden}
+header.hero::before{content:"★ ★ ★ ★ ★ ★ ★ ★ ★ ★";position:absolute;top:6px;left:0;right:0;text-align:center;letter-spacing:.6em;font-size:11px;color:rgba(255,255,255,.35)}
+.hero-in{max-width:640px;margin:0 auto;padding:14px 14px 0;text-align:center}
+.hero img.avatar{width:104px;height:104px;object-fit:cover;border-radius:50%;border:4px solid #fff;box-shadow:var(--shadow);background:#fff}
+.hero h1{margin:10px 0 2px;font-size:2rem;letter-spacing:.02em;text-transform:uppercase}
+.hero .tag{margin:0 0 6px;font-weight:600;color:#dbe6ff}
+.hero .sub{margin:0 auto 14px;max-width:34em;color:#eef3ff;font-size:.98rem}
+.beta-pill{display:inline-block;background:var(--gold);color:#231a00;font-weight:800;border-radius:999px;padding:4px 14px;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.flagwave{height:14px;background:repeating-linear-gradient(90deg,var(--red) 0 46px,#fff 46px 92px,var(--navy) 92px 138px);opacity:.95}
+.builtbar{background:var(--navy);color:#fff;text-align:center;font-weight:800;letter-spacing:.28em;text-transform:uppercase;padding:9px 6px;font-size:.85rem}
+.builtbar .star{color:var(--gold);letter-spacing:0}
+
+/* Status / errors — fail visibly */
+#status{display:none;margin:14px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}
+#status.show{display:block}
+#status.err{background:#fde8ea;border:2px solid var(--red);color:#7a0f1e}
+#status.ok{background:#e5f6ec;border:2px solid var(--ok);color:#0d5429}
+
+/* Chat */
+.chatcard{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin-top:16px;overflow:hidden;border:1px solid var(--line)}
+.chathead{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:10px 14px}
+.chathead img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#fff}
+.chathead b{font-size:1.05rem}
+.chathead span{display:block;font-size:.8rem;color:#c9d8f5;font-weight:500}
+.chathead .prolock{margin-left:auto}
+#chatlog{max-height:52vh;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#f7faff,#fff)}
+.msg{max-width:92%;padding:11px 14px;border-radius:16px;white-space:normal;word-wrap:break-word}
+.msg.bot{align-self:flex-start;background:#eaf0fb;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.user{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.msg ol{margin:8px 0 4px;padding-left:22px}
+.msg li{margin:4px 0}
+.msg .note{font-size:.88rem;color:var(--muted);margin-top:8px}
+.msg .actions{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 10px;background:#fff}
+.chip{border:2px solid var(--navy2);color:var(--navy2);background:#fff;border-radius:999px;padding:6px 13px;font-weight:700;font-size:.9rem}
+.chip:active{background:var(--navy);color:#fff}
+.chatform{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
+.chatform input{flex:1;min-width:0;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 18px;font-weight:800;text-decoration:none;text-align:center;background:var(--red);color:#fff;font-size:1rem}
+.btn:active{transform:translateY(1px)}
+.btn.navy{background:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy2);border:2px solid var(--navy2)}
+.btn.small{padding:8px 13px;font-size:.92rem;border-radius:10px}
+.btn.gold{background:var(--gold);color:#231a00}
+.btn.locked{background:#3a4356;color:#fff}
+.voicebar{display:flex;gap:8px;padding:0 12px 12px;background:#fff}
+.voicebar .btn{flex:1}
+
+/* Collapsing skeleton sections */
+details.shelf{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:16px;overflow:hidden}
+details.shelf>summary{list-style:none;cursor:pointer;padding:16px;font-weight:800;font-size:1.12rem;display:flex;align-items:center;gap:10px;background:#fff}
+details.shelf>summary::-webkit-details-marker{display:none}
+details.shelf>summary .chev{margin-left:auto;color:var(--red);font-size:1.2rem;transition:transform .15s}
+details.shelf[open]>summary .chev{transform:rotate(180deg)}
+details.shelf>summary .count{font-size:.82rem;background:var(--navy);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700}
+.shelf-body{padding:0 14px 16px}
+.shelf-body>p{margin:2px 0 12px;color:var(--muted)}
+details.shelf.creator{background:var(--charcoal);color:#f2f4f8;border-color:#2a2e3a}
+details.shelf.creator>summary{background:var(--charcoal);color:#fff}
+details.shelf.creator>summary .chev{color:var(--neon)}
+details.shelf.creator>summary .count{background:transparent;border:1.5px solid var(--neon);color:var(--neon)}
+details.shelf.creator .shelf-body>p{color:#b9c0cf}
+
+/* Module tiles */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+.tile{border:2px solid var(--line);border-radius:14px;padding:13px;background:#fff;display:flex;flex-direction:column;gap:7px}
+.tile.picked{border-color:var(--red);box-shadow:0 0 0 2px rgba(178,34,52,.18)}
+.tile.owned{border-color:var(--ok)}
+.tile h3{margin:0;font-size:1.02rem;display:flex;gap:8px;align-items:baseline}
+.tile .price{color:var(--red);font-weight:800;white-space:nowrap;margin-left:auto;font-size:.95rem}
+.tile p{margin:0;font-size:.92rem;color:var(--muted);flex:1}
+.tile .tags{display:flex;flex-wrap:wrap;gap:6px}
+.tagchip{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:2px 9px;background:#eaf0fb;color:var(--navy2)}
+.tagchip.own{background:#e5f6ec;color:var(--ok)}
+.tagchip.pick{background:#fde8ea;color:var(--red)}
+.tagchip.demo{background:#fff4d6;color:var(--warn)}
+.tile .row{display:flex;gap:8px;flex-wrap:wrap}
+.tile .row .btn{flex:1;padding:9px 8px;font-size:.9rem}
+.owntoggle{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;cursor:pointer;padding-top:2px}
+.owntoggle input{width:20px;height:20px;accent-color:var(--ok)}
+.creator .tile{background:#1d2029;border-color:#333947;color:#f2f4f8}
+.creator .tile p{color:#b9c0cf}
+.creator .tile .price{color:var(--neon)}
+.creator .tile.picked{border-color:var(--neon2);box-shadow:0 0 0 2px rgba(255,79,216,.25)}
+.creator .tagchip{background:#262b38;color:var(--neon)}
+.creator .btn.ghost{background:transparent;color:var(--neon);border-color:var(--neon)}
+.creator .btn.navy{background:var(--neon);color:#06231b}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--muted);font-weight:600}
+
+/* Bundle builder / calculator */
+.calc{background:#f7faff;border:2px solid var(--navy2);border-radius:14px;padding:14px;margin-top:4px}
+.calc .line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-weight:600}
+.calc .line.total{border-top:2px solid var(--navy2);margin-top:8px;padding-top:10px;font-size:1.18rem;font-weight:900;color:var(--navy)}
+.calc .line .amt{white-space:nowrap}
+.calc .free{color:var(--ok);font-weight:900}
+.pickmeter{height:14px;background:#dbe6f7;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.pickmeter>div{height:100%;background:linear-gradient(90deg,var(--navy2),var(--red));width:0%;transition:width .2s}
+.picklabel{font-weight:800;color:var(--navy)}
+.allaccess-push{display:none;background:#fff4d6;border:2px solid var(--gold);border-radius:12px;padding:12px;font-weight:700;margin-top:10px}
+.allaccess-push.show{display:block}
+.toggleline{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:14px;padding:13px;margin-top:10px;background:#fff;cursor:pointer}
+.toggleline input{width:24px;height:24px;accent-color:var(--red);flex:none}
+.toggleline b{display:block}
+.toggleline small{color:var(--muted)}
+.toggleline .amt{margin-left:auto;font-weight:900;color:var(--red);white-space:nowrap}
+.toggleline.disabled{opacity:.55}
+.warnbox{background:#fff8e6;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;font-weight:600;margin-top:12px}
+.bigdeal{font-size:1.05rem}
+.bigdeal b.gold{color:#9a7400}
+.cta-stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.cta-stack .btn{padding:15px;font-size:1.05rem}
+.fineprint{font-size:.88rem;color:var(--muted)}
+.badge-card{display:flex;gap:14px;align-items:center;border:2px solid var(--gold);background:linear-gradient(135deg,#fffaf0,#fff);border-radius:14px;padding:14px}
+.badge-medal{font-size:2.4rem;flex:none}
+.badge-card b{font-size:1.15rem}
+ul.ladder{margin:10px 0;padding-left:22px}
+ul.ladder li{margin:5px 0}
+footer{text-align:center;color:var(--muted);font-size:.9rem;margin-top:28px}
+footer .stars{color:var(--red);letter-spacing:.5em}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <img class="avatar" src="manbot-avatar.webp" alt="ManBot — suited robot with a monitor head and red tie">
+    <h1>ManBot</h1>
+    <p class="tag">One icon. Every module. No clutter.</p>
+    <p class="sub">The Orchestrator houses all <b>27 ManBot apps</b> — 17 business, 7 creator, 3 personal — as modules inside one hub. Type a keyword and ManBot teaches you, step by step.</p>
+    <span class="beta-pill">Beta Preview</span>
+    <p class="sub" style="margin-top:10px">First Beta month <b>FREE</b> when you email to start — no card for month one.</p>
+  </div>
+  <div class="flagwave" aria-hidden="true"></div>
+  <div class="builtbar"><span class="star">★</span> Built Different <span class="star">★</span></div>
+</header>
+
+<main class="wrap">
+  <div id="status" role="alert" aria-live="polite"></div>
+
+  <!-- CHAT FIRST -->
+  <section class="chatcard" aria-label="Chat with ManBot">
+    <div class="chathead">
+      <img src="manbot-avatar.webp" alt="">
+      <div><b>ManBot Orchestrator</b><span>Teach-only standard · type a keyword</span></div>
+      <button type="button" class="btn small gold prolock" id="proBadgeBtn">★ PRO</button>
+    </div>
+    <div id="chatlog" aria-live="polite" aria-label="Conversation"></div>
+    <div class="chips" id="chips" aria-label="Quick questions"></div>
+    <form class="chatform" id="chatform">
+      <label class="sr-only" for="chatinput" style="position:absolute;left:-9999px">Type a keyword or question</label>
+      <input id="chatinput" type="text" autocomplete="off" placeholder="Try: payroll, video, bundle price, pro…">
+      <button type="submit" class="btn navy">Send</button>
+    </form>
+    <div class="voicebar">
+      <button type="button" class="btn locked" id="voiceBtn">🎙 Voice — Pro</button>
+      <button type="button" class="btn locked" id="runBtn">▶ Run it for me — Pro</button>
+    </div>
+  </section>
+
+  <!-- OWNED MODULES -->
+  <details class="shelf" id="ownedShelf" open>
+    <summary>⭐ My Modules <span class="count" id="ownedCount">0 owned</span><span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <p>Modules you already own or use live here. Tick <b>“I own this”</b> on any tile below and it moves up front. Saved on this device only.</p>
+      <div id="ownedGrid" class="grid"></div>
+    </div>
+  </details>
+
+  <!-- BUNDLE BUILDER -->
+  <details class="shelf" id="builderShelf" open>
+    <summary>🧩 Build My Bundle <span class="count" id="pickCount">0 picked</span><span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <p class="bigdeal">Pick <b>any 4 apps for $49.50/mo</b> — business, creator, or personal, mix them how you like. Need more? <b>+$7.50 per extra app</b>, up to 10 apps ($94.50/mo). Picking 11 or more? <b>All Access is $99.50/mo for ALL 27.</b></p>
+      <div class="picklabel" id="pickLabel">0 of 4 picked — tap “Pick” on any module below.</div>
+      <div class="pickmeter" aria-hidden="true"><div id="pickBar"></div></div>
+
+      <label class="toggleline" id="creatorToggleLine">
+        <input type="checkbox" id="creatorToggle">
+        <span><b>Creator Bundle — all 7 creator apps</b><small>Video Creator, Multi-Poster, Comment Auto-Responder, GIF &amp; Meme Maker, Content Finder, Music Studio, Kokoro Narrator.</small></span>
+        <span class="amt">+$49.99/mo</span>
+      </label>
+      <label class="toggleline" id="personalToggleLine">
+        <input type="checkbox" id="personalToggle">
+        <span><b>Personal Bundle — all 3 personal apps</b><small>Health &amp; Fitness, Mental Health, Personal Finance.</small></span>
+        <span class="amt">+$19.99/mo</span>
+      </label>
+      <label class="toggleline" id="proToggleLine">
+        <input type="checkbox" id="proToggle">
+        <span><b>★ ManBot Pro add-on</b><small>Run-it-for-me + voice. Honest Beta note: Pro is <b>not built yet</b> — adding it reserves your spot; you won’t be charged for Pro until it’s live and you confirm.</small></span>
+        <span class="amt">+$19.99/mo</span>
+      </label>
+
+      <div class="allaccess-push" id="allAccessPush">⭐ That’s 11+ apps — stop counting. <b>All Access is $99.50/mo for ALL 27 modules</b> (Creator + Personal included). Your total below already uses All Access. Pro still adds $19.99/mo if you want it.</div>
+
+      <div class="calc" aria-live="polite">
+        <div class="line"><span id="calcPlanName">Custom Bundle (pick any 4)</span><span class="amt" id="calcPlanAmt">$49.50/mo</span></div>
+        <div class="line" id="calcCreatorLine" style="display:none"><span>Creator Bundle (7 apps)</span><span class="amt">$49.99/mo</span></div>
+        <div class="line" id="calcPersonalLine" style="display:none"><span>Personal Bundle (3 apps)</span><span class="amt">$19.99/mo</span></div>
+        <div class="line" id="calcProLine" style="display:none"><span>★ Pro add-on (not built yet — reserve only)</span><span class="amt">$19.99/mo</span></div>
+        <div class="line"><span>First Beta month</span><span class="amt free">FREE — email to start</span></div>
+        <div class="line total"><span>Then, per month</span><span class="amt" id="calcTotal">$49.50/mo</span></div>
+        <div class="line fineprint" id="calcCompare" style="display:none"><span id="calcCompareText"></span></div>
+      </div>
+
+      <div class="cta-stack">
+        <a class="btn" id="emailStartBtn" href="mailto:aaron@manbotservices.com">✉️ Start my FREE Beta month by email</a>
+        <button type="button" class="btn ghost" id="copyPlanBtn">Copy my plan summary</button>
+        <button type="button" class="btn ghost" id="clearBtn">Clear my picks</button>
+      </div>
+      <div class="warnbox">⚠️ <b>Promo codes:</b> Square checkout does <b>not</b> accept promo codes — that’s why there are no Square buttons here. Start by email and any promo code is honored manually and stacked with your free first month. Never pay a “code” price at a checkout that can’t apply it.</div>
+      <p class="fineprint">Your picks, owned modules, and Pro choice are saved in this browser on this device (localStorage) so your plan is still here when you come back. Nothing is sent anywhere until you tap the email button.</p>
+    </div>
+  </details>
+
+  <!-- SHELVES (locked, collapsed) -->
+  <details class="shelf" id="businessShelf">
+    <summary>🇺🇸 Business Modules <span class="count">17 apps</span><span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <p>Locked shelf — tap a module to learn it in chat, open its live demo, or pick it for your bundle. Individual prices shown; bundle picks count the same for every app.</p>
+      <div id="businessGrid" class="grid"></div>
+    </div>
+  </details>
+
+  <details class="shelf creator" id="creatorShelf">
+    <summary>🎬 Creator Modules <span class="count">7 apps</span><span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <p>Quick flow: Content Finder → GIF &amp; Meme Maker → Multi-Poster. Serious flow: Kokoro Narrator → Music Studio → Video Creator → Multi-Poster. Or take all 7 in the Creator Bundle, $49.99/mo.</p>
+      <div id="creatorGrid" class="grid"></div>
+    </div>
+  </details>
+
+  <details class="shelf" id="personalShelf">
+    <summary>🌱 Personal Modules <span class="count">3 apps</span><span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <p>$7.77/mo each, or all 3 in the Personal Bundle for $19.99/mo. Private, on your device.</p>
+      <div id="personalGrid" class="grid"></div>
+    </div>
+  </details>
+
+  <!-- DEALS -->
+  <details class="shelf" id="dealsShelf">
+    <summary>💰 Deals — BOGO &amp; Grandfather <span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <p class="bigdeal"><b>BOGO:</b> buy 2 apps, get the 3rd <b>FREE</b> — the free one is the lowest-priced of the three. BOGO doesn’t stack with bundle pricing; pick whichever saves you more, and ManBot will tell you straight.</p>
+      <p class="bigdeal"><b class="gold">Grandfather Clause:</b> the first <b>1,000</b> Bundle / All Access customers are locked in — when ManBot reaches <b>100,000 total downloads</b>, their price <b>halves forever</b> while they stay subscribed. Early loyalty, rewarded for good.</p>
+      <p class="bigdeal"><b>Refer a Bundle:</b> a referred customer gets the free Beta month, then 50% off their first paid month — and the referrer gets a month free. No limit.</p>
+      <p class="bigdeal"><b>Free first Beta month:</b> email to start, no card for month one. Your subscription begins month two at the regular price, and promo codes stack on top (honored manually by email — Square can’t take codes).</p>
+    </div>
+  </details>
+
+  <!-- BADGE -->
+  <details class="shelf" id="badgeShelf">
+    <summary>🏅 My ManBot Badge <span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <div class="badge-card">
+        <div class="badge-medal" aria-hidden="true">🥉</div>
+        <div>
+          <b>Bronze Recruit</b>
+          <div class="fineprint">Member since: <b>not recorded yet</b> — your start date is set when your signup is confirmed by email. Tenure is never guessed.</div>
+        </div>
+      </div>
+      <ul class="ladder">
+        <li>🥉 <b>Bronze Recruit</b> — welcome aboard, first module picked.</li>
+        <li>🥈 <b>Silver Operator</b> — bundle running, modules in daily use.</li>
+        <li>🥇 <b>Gold Loyalist</b> — long-haul member, referrals rolling.</li>
+        <li>⭐ <b>Grandfather</b> — first 1,000 Bundle / All Access loyalists; price halves forever at 100,000 downloads.</li>
+      </ul>
+      <p class="fineprint">Badge placeholder for Beta — your real badge, member number, and start date are assigned at signup and confirmed by email.</p>
+    </div>
+  </details>
+
+  <!-- HOW / HONESTY -->
+  <details class="shelf" id="howShelf">
+    <summary>ℹ️ How ManBot Works — Straight Talk <span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <p><b>Standard ManBot teaches.</b> Type a keyword — “payroll”, “video”, “reviews” — and ManBot walks you through that module step by step, right in the chat. You stay in control.</p>
+      <p><b>Pro runs it + voice — not built yet.</b> The Pro add-on ($19.99/mo) will let ManBot run modules for you and take voice commands. Honest Beta status: that part is still being built, so today Pro is a reserve-your-spot upsell only. Nobody gets charged for Pro until it’s live and confirmed.</p>
+      <p><b>Runs locally.</b> This hub, your picks, and your plan run locally on your device. No account needed to look around, and nothing leaves your phone until you choose to email.</p>
+      <p><b>Demo honesty.</b> Tiles open the existing live demos. A few modules are still gated: texting modules wait on carrier approval before real customer texts can send, and Multi-Poster / Comment Auto-Responder are simulations until platform approvals land. Each tile says so plainly — no surprises.</p>
+      <p><b>Don’t know? ManBot says so.</b> If a question isn’t in ManBot’s keyword brain, it gets flagged for a real person by email instead of guessed at.</p>
+    </div>
+  </details>
+
+  <footer>
+    <div class="stars">★ ★ ★</div>
+    <p>ManBot (Aaron Villa) · <a href="https://manbotservices.com">manbotservices.com</a><br>
+    Questions a keyword can’t answer: <a href="mailto:aaron@manbotservices.com">aaron@manbotservices.com</a></p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ============ DATA — all 27 modules ============ */
+var DEMO = "https://manbotservices.github.io/";
+var MODULES = [
+ /* ---- 17 BUSINESS ---- */
+ {id:"missed-call",shelf:"business",icon:"📞",name:"Missed-Call Text-Back",price:19.50,label:"$19.50/mo",url:"https://manbotservices.com/demo.html",demo:"Carrier-gated",
+  keys:["missed","missed call","text back","textback","call back","voicemail"],
+  blurb:"A missed call gets an instant text back, so the job doesn’t go to the next shop.",
+  steps:["Open the demo and tap through a simulated missed call to see the exact text your customer receives.","Write your text-back message in your own words — short, friendly, with one clear next step.","Set your business hours and quiet hours so texts never land at 3 AM.","When carrier approval clears, your own number is connected and we run a live delivery test together before customers rely on it."],
+  note:"Honest status: real customer texting waits on carrier (A2P) approval + a delivery test. The demo shows the full flow today."},
+ {id:"response-automation",shelf:"business",icon:"💬",name:"Response Automation",price:24.50,label:"$24.50/mo",url:DEMO+"response-automation/",demo:"Carrier-gated",
+  keys:["response","auto reply","autoreply","auto responder","text reply","instant reply"],
+  blurb:"Instant, polite auto-replies to common customer texts — unmatched ones flagged for you.",
+  steps:["List your 5 most-asked questions (hours, prices, location, booking, payment).","Write one short, courteous reply for each — ManBot sends your words, not robot words.","Anything that doesn’t match a reply is flagged for a real person — never guessed at.","Review flagged messages daily and add new replies as patterns show up."],
+  note:"Honest status: live texting waits on carrier approval. Demo shows the reply logic today."},
+ {id:"quote-invoice-chaser",shelf:"business",icon:"🧾",name:"Quote & Invoice Chaser",price:19.50,label:"$19.50/mo",url:DEMO+"quote-invoice-chaser/",
+  keys:["quote","invoice","chaser","estimate","follow up quote","unpaid"],
+  blurb:"Polite follow-ups on open quotes and unpaid invoices, on a schedule you set.",
+  steps:["Add the customer, the amount, and the date the quote or invoice went out.","Pick your chase rhythm — for example day 2, day 5, and day 10.","ManBot drafts each follow-up in a courteous tone; you approve the wording once.","Mark it paid or won and the chasing stops instantly."]},
+ {id:"lead-reactivation",shelf:"business",icon:"🔥",name:"Lead Reactivation",price:19.50,label:"$19.50/mo",url:DEMO+"lead-reactivation/",
+  keys:["reactivation","old leads","dead leads","win back","reactivate"],
+  blurb:"Wake up old leads with a friendly check-in sequence instead of buying new ads.",
+  steps:["Import or type in your old lead list — name, number, what they asked about.","Pick a short sequence: a hello, a helpful tip, then a simple offer.","ManBot spaces the messages out so it feels like a person, not a blast.","Replies land in front of you to close; non-replies rest, no spam."]},
+ {id:"appointment-reminders",shelf:"business",icon:"📅",name:"Appointment Reminders",price:14.50,label:"$14.50/mo",url:DEMO+"appointment-reminders/",
+  keys:["appointment","reminder","reminders","no show","booking reminder"],
+  blurb:"Automatic reminders that cut no-shows, timed the way you like.",
+  steps:["Add the appointment — customer, service, date, and time.","Choose reminder timing, like 24 hours before and 2 hours before.","Customers can confirm or ask to reschedule with a simple reply.","No-shows get one courteous rebook message, then it stops."]},
+ {id:"review-requester",shelf:"business",icon:"⭐",name:"Review Requester",price:12.50,label:"$12.50/mo",url:DEMO+"review-requester/",
+  keys:["review","reviews","google review","stars","rating"],
+  blurb:"Ask happy customers for a review at the right moment, with one tap to your page.",
+  steps:["Paste your Google review link once.","After a job, add the customer and tap send — or set it to trigger on job completion.","The message thanks them first, then asks for the review with your link.","Unhappy replies are flagged to you privately so you can make it right."]},
+ {id:"lead-time-reports",shelf:"business",icon:"📊",name:"Lead-Time Reports",price:12.50,label:"$12.50/mo",url:DEMO+"lead-time-reports/",
+  keys:["lead time","report","reports","response time","how fast"],
+  blurb:"See how fast leads get answered and where they stall, in plain reports.",
+  steps:["Open the report and pick your date range — real dates, oldest to newest.","Check average first-response time and your slowest leads.","Spot the pattern: after-hours? weekends? one service line?","Fix the gap, then watch next week’s report prove it."]},
+ {id:"social-post-scheduler",shelf:"business",icon:"🗓️",name:"Social Post Scheduler",price:12.50,label:"$12.50/mo",url:DEMO+"social-post-scheduler/",
+  keys:["social","scheduler","schedule posts","facebook post","post scheduler"],
+  blurb:"Plan a week of posts in one sitting and keep your pages alive.",
+  steps:["Write your posts in a batch — job photos, tips, offers, thank-yous.","Drop each post on a day and time in the calendar.","ManBot keeps the queue in order and reminds you what’s next.","Review the week at a glance and shuffle anything that feels off."]},
+ {id:"payroll",shelf:"business",icon:"💵",name:"Payroll",price:19.50,label:"from $19.50/mo",url:DEMO+"payroll/",
+  keys:["payroll","pay employees","wages","payday","hours pay"],
+  blurb:"Straightforward payroll by team size — hours in, pay figured, records kept.",
+  steps:["Add each employee and their pay rate once.","Enter hours for the pay period — or pull them from Weekly Schedule.","Review the totals before anything is final; fix typos on the spot.","Save the run so every payday has a clean record."],
+  note:"Priced by employee count: from $19.50/mo. Your exact tier is confirmed by email before month two."},
+ {id:"referral-engine",shelf:"business",icon:"🤝",name:"Referral Engine",price:9.50,label:"$9.50/mo",url:DEMO+"referral-engine/",
+  keys:["referral","referrals","refer a friend","word of mouth"],
+  blurb:"Turn happy customers into a referral pipeline with a simple, tracked offer.",
+  steps:["Set your referral reward — a discount, a freebie, a thank-you gift.","ManBot gives each customer a simple way to pass your name along.","New leads are tagged with who sent them, so rewards never get missed.","Thank the referrer the moment their friend books."]},
+ {id:"newsletter-builder",shelf:"business",icon:"📰",name:"Newsletter Builder",price:9.50,label:"$9.50/mo",url:DEMO+"newsletter-builder/",
+  keys:["newsletter","email list","mailing","announcement"],
+  blurb:"A clean monthly newsletter your customers actually open.",
+  steps:["Pick a layout and drop in your headline, offer, and one helpful tip.","Add your customer list — it stays yours, never sold or shared.","Preview it on your phone exactly as customers will see it.","Send, then watch opens and replies come back."]},
+ {id:"billing-reminders",shelf:"business",icon:"🔔",name:"Billing Reminders",price:9.50,label:"$9.50/mo",url:DEMO+"billing-reminders/",
+  keys:["billing","payment reminder","due date","overdue","collect"],
+  blurb:"Gentle, on-time payment reminders so you stop chasing money by hand.",
+  steps:["Add who owes what, and the due date.","Choose reminder timing — before due, on the day, and if it slips.","Messages stay courteous and clear, with how to pay spelled out.","Mark it paid and reminders stop immediately."]},
+ {id:"faq-auto-responder",shelf:"business",icon:"❓",name:"FAQ Auto-Responder",price:9.50,label:"$9.50/mo",url:DEMO+"faq-auto-responder/",
+  keys:["faq","questions","auto answer","common questions"],
+  blurb:"Your most-asked questions answered instantly, in your words.",
+  steps:["Write your top questions and answers the way you’d say them.","ManBot matches incoming questions to your answers by keyword.","Anything unmatched is flagged for a real person — never guessed.","Add new answers as new questions show up."]},
+ {id:"birthday-offers",shelf:"business",icon:"🎂",name:"Birthday Offers",price:7.50,label:"$7.50/mo",url:DEMO+"birthday-offers/",
+  keys:["birthday","birthdays","birthday offer","special day"],
+  blurb:"A birthday treat for every customer, sent right on time, automatically.",
+  steps:["Add customer birthdays as you collect them — a simple list.","Set your birthday offer: a discount, a free item, a kind note.","ManBot sends it on the day, every year, without you remembering.","Track who redeemed so you can see it working."]},
+ {id:"low-stock-alerter",shelf:"business",icon:"📦",name:"Low-Stock Alerter",price:9.50,label:"from $9.50/mo",url:DEMO+"low-stock-alerter/",
+  keys:["low stock","inventory","stock","reorder","shelf"],
+  blurb:"Know before you run out — low-stock alerts at levels you set.",
+  steps:["List the items you can’t afford to run out of.","Set a low-stock level for each one.","Update counts as stock moves; ManBot flags anything at or below the line.","Reorder from the alert list before it becomes an emergency."],
+  note:"Priced by item count: from $9.50/mo. The demo’s Connect-your-POS step is a simulation — real POS wiring isn’t built yet."},
+ {id:"weekly-schedule",shelf:"business",icon:"👷",name:"Weekly Schedule",price:7.50,label:"from $7.50/mo",url:DEMO+"shift-board/",
+  keys:["schedule","shift","shifts","rota","weekly schedule","staff schedule"],
+  blurb:"Build the week’s shifts fast and share them with the whole crew.",
+  steps:["Add your team and the shifts you run.","Tap a day, assign people, and watch coverage fill in.","Share the finished week so nobody has to ask when they work.","Swap a shift in seconds when life happens."],
+  note:"Priced by team size: from $7.50/mo."},
+ {id:"event-coordinator",shelf:"business",icon:"🎉",name:"Event Coordinator",price:19.50,label:"$19.50/mo",url:DEMO+"event-coordinator/",
+  keys:["event","events","coordinator","wedding","party planning","vendors"],
+  blurb:"Two side-by-side chats — all your vendors, and your client — with one shared timeline.",
+  steps:["Create the event and add your vendors; the planner sits in both chats.","Vendors talk in their chat, the client in theirs — no crossed wires.","Confirmations become tiles on one editable, shareable timeline.","Add or remove a vendor anytime; the history stays intact."]},
+
+ /* ---- 7 CREATOR ---- */
+ {id:"video-creator",shelf:"creator",icon:"🎬",name:"Video Creator",price:19.99,label:"$19.99/mo",url:DEMO+"video-creator/",
+  keys:["video","commercial","clip","stitch","edit video","reel"],
+  blurb:"Stitch photos, clips, narration, and music into a finished video on your device.",
+  steps:["Add your photos or clips in the order you want them to play.","Drop in narration (Kokoro) and a music track (Music Studio) if you have them.","Pick transitions between scenes and preview the whole cut.","Export the finished video — demo exports stay locked until you unlock."],
+  note:"Demo downloads are locked; files unlock with the bundle or the app."},
+ {id:"multi-poster",shelf:"creator",icon:"🚀",name:"Multi-Poster",price:14.50,label:"$14.50/mo",url:DEMO+"multi-poster/",demo:"Simulation",
+  keys:["multi poster","multiposter","post everywhere","cross post","publish"],
+  blurb:"One post, every platform — write once, send everywhere.",
+  steps:["Write your post once and attach your photo or video.","Pick which platforms it goes to.","Preview how it reads on each platform and tweak captions.","Send — or schedule it for your best time."],
+  note:"Honest status: simulation today, pending per-platform approvals. Real posting unlocks as approvals land."},
+ {id:"comment-responder",shelf:"creator",icon:"💬",name:"Comment Auto-Responder",price:9.50,label:"$9.50/mo",url:DEMO+"comment-responder/",demo:"Simulation",
+  keys:["comment","comments","comment responder","reply comments"],
+  blurb:"Courteous replies to common comments; anything tricky flagged for you.",
+  steps:["Write replies for your most common comments — thanks, links, prices.","ManBot matches new comments to your replies by keyword.","Anything unmatched or negative is flagged for you personally.","Review flagged comments and grow your reply list."],
+  note:"Honest status: simulation today, pending platform approvals."},
+ {id:"meme-maker",shelf:"creator",icon:"😂",name:"GIF & Meme Maker",price:2.49,label:"$2.49/mo",url:DEMO+"meme-maker/",
+  keys:["meme","gif","funny","caption image"],
+  blurb:"Turn a trending topic or your own photo into a share-ready meme or GIF.",
+  steps:["Start from a Content Finder topic or upload your own image.","Add your caption — big, readable, punchy.","Preview it at phone size, the way your audience sees it.","Export and send it to Multi-Poster, or post it yourself."],
+  note:"Demo downloads are locked; files unlock with the bundle or the app."},
+ {id:"content-finder",shelf:"creator",icon:"🔎",name:"Content Finder",price:7.49,label:"$7.49/mo",url:DEMO+"content-finder/",
+  keys:["content finder","trending","top 10","topics","ideas","viral"],
+  blurb:"Daily sourced Top 10s — yesterday’s biggest stories, plus a Top 10 per category.",
+  steps:["Open today’s Top 10 and scan what the world is talking about.","Tap a category for its own Top 10 — 60 sourced topics in all.","Pick a story and carry it into GIF & Meme Maker or Video Creator.","Post your take while it’s still fresh."],
+  note:"View counts are never invented — every topic is sourced."},
+ {id:"music-studio",shelf:"creator",icon:"🎵",name:"Music Studio",price:4.99,label:"$4.99/mo",url:DEMO+"music-studio/",
+  keys:["music","song","track","beat","soundtrack"],
+  blurb:"Build royalty-free tracks from ManBot’s own library for your videos.",
+  steps:["Pick a style and tempo that fits your video.","Layer the parts until it feels right; preview as you go.","Trim it to your video’s length.","Send it into Video Creator, or export the track."],
+  note:"Royalty-free from ManBot’s own library only. Demo downloads locked until unlock."},
+ {id:"kokoro-narrator",shelf:"creator",icon:"🎙️",name:"Kokoro Narrator",price:4.99,label:"$4.99/mo",url:DEMO+"kokoro-narrator/",
+  keys:["kokoro","narrator","narration","voice over","voiceover","tts","text to speech"],
+  blurb:"Text-to-speech narration voices for commercials and videos.",
+  steps:["Write or paste your script — short sentences read best.","Pick a voice and preview the read.","Adjust pacing until it sounds natural.","Carry the narration into Music Studio and Video Creator."],
+  note:"Demo downloads are locked; files unlock with the bundle or the app."},
+
+ /* ---- 3 PERSONAL ---- */
+ {id:"health-fitness",shelf:"personal",icon:"💪",name:"Health & Fitness",price:7.77,label:"$7.77/mo",url:DEMO+"health-fitness/",
+  keys:["health","fitness","workout","exercise","weight"],
+  blurb:"Workouts, habits, and progress — private, on your device.",
+  steps:["Set your goal and your current starting point, honestly.","Follow the daily plan; check off each workout as you finish.","Log measurements on your schedule, not daily pressure.","Watch the trend line, not single days."]},
+ {id:"mental-health",shelf:"personal",icon:"🧠",name:"Mental Health",price:7.77,label:"$7.77/mo",url:DEMO+"mental-health/",
+  keys:["mental","mood","stress","anxiety","journal","calm"],
+  blurb:"Daily check-ins, journaling, and calming routines — a companion, not therapy.",
+  steps:["Check in each day: mood, sleep, and one honest sentence.","Use the guided routines when the day gets heavy.","Review your week to spot what helps and what hurts.","Share anything you choose with a person you trust."],
+  note:"Not therapy and not a crisis service. In crisis in the US, call or text 988."},
+ {id:"personal-finance",shelf:"personal",icon:"🏦",name:"Personal Finance",price:7.77,label:"$7.77/mo",url:DEMO+"personal-finance/",
+  keys:["finance","budget","money","savings","spending","bills"],
+  blurb:"Budget, bills, and savings goals in one clear, private view.",
+  steps:["Enter your income and your fixed bills first.","Set a savings goal with a real date on it.","Log spending in seconds as it happens.","Check the weekly view and adjust one thing at a time."],
+  note:"A budgeting tool, not financial advice."}
+];
+
+/* ============ STATE ============ */
+var STORE_KEY = "manbot-orchestrator-v1";
+var state = {owned:[], picks:[], creator:false, personal:false, pro:false};
+var $ = function(id){ return document.getElementById(id); };
+var money = function(n){ return "$" + n.toFixed(2); };
+var byId = {};
+MODULES.forEach(function(m){ byId[m.id] = m; });
+
+function showStatus(text, kind){
+  var el = $("status");
+  el.textContent = text;
+  el.className = "show " + (kind || "ok");
+  if(kind !== "err"){ setTimeout(function(){ el.className = ""; }, 4500); }
+}
+window.addEventListener("error", function(e){
+  showStatus("⚠️ Something hit a snag on this page (" + (e.message || "unknown error") + "). Your saved picks are safe — try reloading, or email aaron@manbotservices.com.", "err");
+});
+
+function save(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }catch(err){
+    showStatus("⚠️ Couldn’t save your plan on this device (" + err.message + "). Your picks still work for this visit — use “Copy my plan summary” before you leave.", "err");
+  }
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    var parsed = JSON.parse(raw);
+    if(parsed && typeof parsed === "object"){
+      state.owned = (parsed.owned || []).filter(function(id){ return byId[id]; });
+      state.picks = (parsed.picks || []).filter(function(id){ return byId[id]; });
+      state.creator = !!parsed.creator;
+      state.personal = !!parsed.personal;
+      state.pro = !!parsed.pro;
+    }
+  }catch(err){
+    showStatus("⚠️ Your saved plan couldn’t be read (" + err.message + "), so ManBot started fresh. Nothing was sent anywhere.", "err");
+  }
+}
+
+/* ============ PRICING ============ */
+function calc(){
+  var n = state.picks.length;
+  var allAccess = n >= 11;
+  var planName, planAmt;
+  if(allAccess){
+    planName = "All Access — ALL 27 modules";
+    planAmt = 99.50;
+  }else if(n <= 4){
+    planName = "Custom Bundle (pick any 4)";
+    planAmt = 49.50;
+  }else{
+    planName = "Custom Bundle (" + n + " apps: 4 + " + (n - 4) + " extra × $7.50)";
+    planAmt = 49.50 + (n - 4) * 7.50;
+  }
+  var creatorAmt = (!allAccess && state.creator) ? 49.99 : 0;
+  var personalAmt = (!allAccess && state.personal) ? 19.99 : 0;
+  var proAmt = state.pro ? 19.99 : 0;
+  var total = planAmt + creatorAmt + personalAmt + proAmt;
+  var individual = state.picks.reduce(function(sum, id){ return sum + byId[id].price; }, 0);
+  return {n:n, allAccess:allAccess, planName:planName, planAmt:planAmt,
+          creatorAmt:creatorAmt, personalAmt:personalAmt, proAmt:proAmt,
+          total:total, individual:individual};
+}
+
+function planSummaryText(){
+  var c = calc();
+  var lines = [];
+  lines.push("ManBot Orchestrator — my plan");
+  lines.push("Plan: " + c.planName + " — " + money(c.planAmt) + "/mo");
+  if(c.n){
+    lines.push("Picked modules (" + c.n + "): " + state.picks.map(function(id){ return byId[id].name; }).join(", "));
+  }else{
+    lines.push("Picked modules: none yet — help me choose my 4.");
+  }
+  if(c.allAccess){
+    lines.push("Creator Bundle: included in All Access. Personal Bundle: included in All Access.");
+  }else{
+    lines.push("Creator Bundle ($49.99/mo): " + (state.creator ? "YES" : "no"));
+    lines.push("Personal Bundle ($19.99/mo): " + (state.personal ? "YES" : "no"));
+  }
+  lines.push("Pro add-on ($19.99/mo, reserve only until live): " + (state.pro ? "YES — reserve my spot" : "no"));
+  if(state.owned.length){
+    lines.push("Already own/use: " + state.owned.map(function(id){ return byId[id].name; }).join(", "));
+  }
+  lines.push("First Beta month: FREE (email start). Then " + money(c.total) + "/mo.");
+  lines.push("Promo code (if any): ");
+  return lines.join("\n");
+}
+
+function renderCalc(){
+  var c = calc();
+  $("pickCount").textContent = c.n + " picked";
+  $("ownedCount").textContent = state.owned.length + " owned";
+  var label;
+  if(c.n === 0) label = "0 of 4 picked — tap “Pick” on any module below.";
+  else if(c.n < 4) label = c.n + " of 4 picked — add " + (4 - c.n) + " more, same $49.50/mo.";
+  else if(c.n === 4) label = "4 of 4 picked — full Custom Bundle, $49.50/mo. 🎉";
+  else if(c.n <= 10) label = c.n + " apps picked — " + money(c.planAmt) + "/mo (4 included + " + (c.n - 4) + " × $7.50). Room for " + (10 - c.n) + " more before All Access wins.";
+  else label = c.n + " apps picked — All Access covers ALL 27 for $99.50/mo. ⭐";
+  $("pickLabel").textContent = label;
+  $("pickBar").style.width = Math.min(100, (c.n / 11) * 100) + "%";
+  $("allAccessPush").className = "allaccess-push" + (c.allAccess ? " show" : "");
+
+  $("creatorToggle").checked = state.creator;
+  $("personalToggle").checked = state.personal;
+  $("proToggle").checked = state.pro;
+  $("creatorToggle").disabled = c.allAccess;
+  $("personalToggle").disabled = c.allAccess;
+  $("creatorToggleLine").className = "toggleline" + (c.allAccess ? " disabled" : "");
+  $("personalToggleLine").className = "toggleline" + (c.allAccess ? " disabled" : "");
+  $("creatorToggleLine").querySelector(".amt").textContent = c.allAccess ? "Included ★" : "+$49.99/mo";
+  $("personalToggleLine").querySelector(".amt").textContent = c.allAccess ? "Included ★" : "+$19.99/mo";
+
+  $("calcPlanName").textContent = c.planName;
+  $("calcPlanAmt").textContent = money(c.planAmt) + "/mo";
+  $("calcCreatorLine").style.display = c.creatorAmt ? "flex" : "none";
+  $("calcPersonalLine").style.display = c.personalAmt ? "flex" : "none";
+  $("calcProLine").style.display = c.proAmt ? "flex" : "none";
+  $("calcTotal").textContent = money(c.total) + "/mo";
+  if(c.n >= 2 && c.individual > 0){
+    $("calcCompare").style.display = "flex";
+    $("calcCompareText").textContent = "Those " + c.n + " apps bought one-by-one: about " + money(c.individual) + "/mo. Your plan above: " + money(c.total) + "/mo after the free first month.";
+  }else{
+    $("calcCompare").style.display = "none";
+  }
+
+  var subject = "ManBot — Start my FREE Beta month (" + c.planName + ")";
+  var body = "Hi Aaron,\n\nI’d like to start my free first Beta month.\n\n" + planSummaryText() + "\n\nName:\nBusiness (if any):\nBest phone:\n";
+  $("emailStartBtn").href = "mailto:aaron@manbotservices.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+}
+
+/* ============ TILES ============ */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+function tileHTML(m){
+  var picked = state.picks.indexOf(m.id) !== -1;
+  var owned = state.owned.indexOf(m.id) !== -1;
+  var tags = "";
+  if(owned) tags += '<span class="tagchip own">⭐ Owned</span>';
+  if(picked) tags += '<span class="tagchip pick">In my bundle</span>';
+  if(m.demo) tags += '<span class="tagchip demo">' + esc(m.demo) + '</span>';
+  return '<article class="tile' + (picked ? " picked" : "") + (owned ? " owned" : "") + '" data-tile="' + m.id + '">' +
+    "<h3><span aria-hidden=\"true\">" + m.icon + "</span> " + esc(m.name) +
+    '<span class="price">' + esc(m.label) + "</span></h3>" +
+    "<p>" + esc(m.blurb) + "</p>" +
+    (tags ? '<div class="tags">' + tags + "</div>" : "") +
+    '<div class="row">' +
+      '<button type="button" class="btn navy" data-action="teach" data-id="' + m.id + '">Teach me</button>' +
+      '<a class="btn ghost" href="' + m.url + '" target="_blank" rel="noopener">Open demo</a>' +
+      '<button type="button" class="btn ' + (picked ? "gold" : "ghost") + '" data-action="pick" data-id="' + m.id + '">' + (picked ? "✓ Picked" : "+ Pick") + "</button>" +
+    "</div>" +
+    '<label class="owntoggle"><input type="checkbox" data-action="own" data-id="' + m.id + '"' + (owned ? " checked" : "") + "> I own / use this</label>" +
+  "</article>";
+}
+function renderShelves(){
+  $("businessGrid").innerHTML = MODULES.filter(function(m){ return m.shelf === "business"; }).map(tileHTML).join("");
+  $("creatorGrid").innerHTML = MODULES.filter(function(m){ return m.shelf === "creator"; }).map(tileHTML).join("");
+  $("personalGrid").innerHTML = MODULES.filter(function(m){ return m.shelf === "personal"; }).map(tileHTML).join("");
+  if(state.owned.length){
+    $("ownedGrid").innerHTML = state.owned.map(function(id){ return tileHTML(byId[id]); }).join("");
+  }else{
+    $("ownedGrid").innerHTML = '<div class="empty">No modules marked yet.<br>Open a shelf below and tick “I own / use this” — or type a keyword above and ManBot will teach you first.</div>';
+  }
+}
+function renderAll(){ renderShelves(); renderCalc(); }
+
+/* ============ CHAT ============ */
+function addMsg(html, who){
+  var log = $("chatlog");
+  var div = document.createElement("div");
+  div.className = "msg " + (who || "bot");
+  div.innerHTML = html;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+function teachModule(m, viaKeyword){
+  var picked = state.picks.indexOf(m.id) !== -1;
+  var html = (viaKeyword ? "You got it — " : "") + "<b>" + m.icon + " " + esc(m.name) + "</b> (" + esc(m.label) + " individually). " + esc(m.blurb) +
+    "<ol>" + m.steps.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
+    (m.note ? '<div class="note">' + esc(m.note) + "</div>" : "") +
+    '<div class="actions">' +
+      '<a class="btn small navy" href="' + m.url + '" target="_blank" rel="noopener">Open the demo</a>' +
+      '<button type="button" class="btn small ' + (picked ? "gold" : "ghost") + '" data-action="pick" data-id="' + m.id + '">' + (picked ? "✓ In my bundle" : "+ Pick for my bundle") + "</button>" +
+    "</div>" +
+    '<div class="note">That’s the teach-only standard — I walk you through it, you stay in control. Want me to run it for you by voice? That’s Pro (see below).</div>';
+  addMsg(html, "bot");
+}
+function proUpsell(context){
+  addMsg("★ <b>ManBot Pro</b> is the run-it-for-me + voice add-on — <b>$19.99/mo</b> on any plan, including All Access. " +
+    "Straight talk: <b>Pro is not built yet.</b> Standard ManBot teaches you step by step today; Pro will let you say it out loud and have ManBot do the steps. " +
+    "Tick Pro in the bundle builder to reserve your spot — <b>you won’t be charged for Pro until it’s live and you confirm.</b>" +
+    '<div class="actions"><button type="button" class="btn small gold" data-action="reserve-pro">Reserve Pro — $19.99/mo when live</button></div>' +
+    (context ? '<div class="note">' + esc(context) + "</div>" : ""), "bot");
+}
+function pricingAnswer(){
+  var c = calc();
+  addMsg("Here’s the whole menu, plain and simple:<br>" +
+    "• <b>Custom Bundle — pick any 4 apps: $49.50/mo.</b> Mix business, creator, and personal however you like.<br>" +
+    "• <b>Grow:</b> +$7.50 per extra app, up to 10 apps ($94.50/mo).<br>" +
+    "• <b>All Access — ALL 27 apps: $99.50/mo.</b> Picking 11 or more? All Access is the smart money.<br>" +
+    "• <b>Creator Bundle</b> (all 7 creator apps): $49.99/mo · <b>Personal Bundle</b> (all 3): $19.99/mo.<br>" +
+    "• <b>★ Pro add-on:</b> $19.99/mo (run-it + voice, reserve only until live).<br>" +
+    "• <b>First Beta month FREE</b> when you email to start — no card for month one.<br>" +
+    "Your current plan: <b>" + esc(c.planName) + "</b>, " + money(c.total) + "/mo after the free month." +
+    '<div class="actions"><button type="button" class="btn small navy" data-action="goto-builder">Open the bundle builder</button></div>', "bot");
+}
+function unknownAnswer(question){
+  var href = "mailto:aaron@manbotservices.com?subject=" + encodeURIComponent("ManBot question (flagged from Orchestrator)") +
+             "&body=" + encodeURIComponent("Hi Aaron,\n\nManBot flagged my question for a real person:\n\n\"" + question + "\"\n\nName:\nBest phone:\n");
+  addMsg("Good question — and I’d rather flag it for a real person than guess at you. 🙏<br>" +
+    "I’ve marked <b>“" + esc(question) + "”</b> as <b>flagged / unknown</b>. Tap below and it goes straight to Aaron by email, word for word. " +
+    "Meanwhile, try a keyword like <b>payroll</b>, <b>video</b>, <b>reviews</b>, <b>bundle price</b>, or <b>pro</b> and I’ll teach you on the spot." +
+    '<div class="actions"><a class="btn small" href="' + href + '">✉️ Email this question to Aaron</a></div>', "bot");
+}
+
+var TOPICS = [
+ {keys:["hello","hi","hey","howdy","good morning","good afternoon"], reply:function(){
+   addMsg("Howdy! 👋 Let’s begin — how can I be of service? Type a module keyword (like <b>payroll</b> or <b>video</b>), ask about <b>bundle price</b>, or tap a chip below.", "bot"); }},
+ {keys:["thank","thanks","awesome","great job"], reply:function(){
+   addMsg("You’re very welcome — that’s what I’m here for. 🇺🇸 Anything else? A keyword, a price, or help picking your 4?", "bot"); }},
+ {keys:["price","pricing","cost","how much","bundle","all access","plan","plans","deal","deals"], reply:pricingAnswer},
+ {keys:["pro","voice","run it","run-it","do it for me","talk to"], reply:function(){ proUpsell(""); }},
+ {keys:["bogo","buy 2","buy two","third free","3rd free"], reply:function(){
+   addMsg("<b>BOGO:</b> buy 2 apps, get the 3rd <b>FREE</b> — the free one is the lowest-priced of the three. It doesn’t stack with bundle pricing, so pick whichever saves you more. Small shops love BOGO; bundle pickers usually save more with any-4 for $49.50. Want me to compare your picks?", "bot"); }},
+ {keys:["grandfather","loyal","100000","100,000","halves","half forever"], reply:function(){
+   addMsg("⭐ <b>Grandfather Clause:</b> the first <b>1,000</b> Bundle / All Access customers are locked in. When ManBot reaches <b>100,000 total downloads</b>, their price <b>halves forever</b> while they stay subscribed. Early loyalty, rewarded for good.", "bot"); }},
+ {keys:["free month","free beta","free trial","first month","start","sign up","signup","join"], reply:function(){
+   var c = calc();
+   addMsg("Your <b>first Beta month is FREE</b> — email to start, no card and no payment for month one. Your subscription begins month two at " + money(c.total) + "/mo on your current plan (<b>" + esc(c.planName) + "</b>), and promo codes stack on top. The green-light button is in the bundle builder, with your plan already written into the email." +
+     '<div class="actions"><button type="button" class="btn small navy" data-action="goto-builder">Open the bundle builder</button></div>', "bot"); }},
+ {keys:["promo","code","discount code","square","checkout","pay"], reply:function(){
+   addMsg("⚠️ Important, so nobody gets burned: <b>Square checkout does not accept promo codes.</b> That’s why this hub has no Square buttons. Start by email instead — your free first month is set up by hand, and any promo code is honored manually and <b>stacks</b> with the free month (50% off month two, another free month, or a free year, depending on the code).", "bot"); }},
+ {keys:["badge","bronze","silver","gold","member","tenure"], reply:function(){
+   addMsg("🏅 Your badge starts at <b>🥉 Bronze Recruit</b> and climbs — Silver Operator, Gold Loyalist, and ⭐ Grandfather for the first 1,000. Your member-since date is set when your signup is confirmed by email; tenure is <b>never guessed</b>. See the badge shelf below.", "bot"); }},
+ {keys:["owned","my modules","my apps","i own"], reply:function(){
+   if(state.owned.length){
+     addMsg("⭐ Your modules: <b>" + state.owned.map(function(id){ return esc(byId[id].name); }).join(", ") + "</b>. They’re pinned in “My Modules” up top. Type any of their keywords and I’ll teach it.", "bot");
+   }else{
+     addMsg("No modules marked as owned yet. Open any shelf below and tick <b>“I own / use this”</b> — they’ll pin to “My Modules” up top, saved on this device.", "bot");
+   } }},
+ {keys:["creator bundle"], reply:function(){
+   addMsg("🎬 <b>Creator Bundle: all 7 creator apps for $49.99/mo</b> — Video Creator, Multi-Poster, Comment Auto-Responder, GIF &amp; Meme Maker, Content Finder, Music Studio, and Kokoro Narrator. Quick flow: Content Finder → Meme Maker → Multi-Poster. Serious flow: Kokoro → Music Studio → Video Creator → Multi-Poster. Tick it in the bundle builder, or type <b>video</b> to start learning.", "bot"); }},
+ {keys:["personal bundle"], reply:function(){
+   addMsg("🌱 <b>Personal Bundle: all 3 personal apps for $19.99/mo</b> — Health &amp; Fitness, Mental Health, and Personal Finance ($7.77/mo each on their own). Private and on your device. Tick it in the bundle builder.", "bot"); }},
+ {keys:["help","what can you do","menu","options","keywords"], reply:function(){
+   addMsg("Here’s how I work: type any module keyword and I teach it step by step — try <b>missed call</b>, <b>payroll</b>, <b>reviews</b>, <b>event</b>, <b>video</b>, <b>content finder</b>, <b>health</b>. Or ask about <b>bundle price</b>, <b>pro</b>, <b>bogo</b>, <b>grandfather</b>, <b>free month</b>, or <b>promo code</b>. Anything I don’t know gets flagged to Aaron by email — never guessed.", "bot"); }}
+];
+
+function handleChat(raw){
+  var text = String(raw || "").trim();
+  if(!text){
+    showStatus("Type a keyword first — like “payroll” or “bundle price” — then hit Send.", "err");
+    return;
+  }
+  addMsg(esc(text), "user");
+  var q = " " + text.toLowerCase() + " ";
+  function keyHit(k){
+    if(k.length <= 3){
+      return new RegExp("\\b" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(q);
+    }
+    return q.indexOf(k) !== -1;
+  }
+
+  /* Module keyword match — longest keyword wins */
+  var best = null, bestLen = 0;
+  MODULES.forEach(function(m){
+    m.keys.forEach(function(k){
+      if(keyHit(k) && k.length > bestLen){ best = m; bestLen = k.length; }
+    });
+    if(q.indexOf(m.name.toLowerCase()) !== -1 && m.name.length > bestLen){ best = m; bestLen = m.name.length; }
+  });
+  /* Bundle topics outrank a bare module word when the user clearly asks about a bundle */
+  var topic = null, topicLen = 0;
+  TOPICS.forEach(function(t){
+    t.keys.forEach(function(k){
+      if(keyHit(k) && k.length > topicLen){ topic = t; topicLen = k.length; }
+    });
+  });
+  if(topic && topicLen >= bestLen){ topic.reply(); return; }
+  if(best){ teachModule(best, true); return; }
+  if(topic){ topic.reply(); return; }
+  unknownAnswer(text);
+}
+
+/* ============ ACTIONS ============ */
+function togglePick(id){
+  var i = state.picks.indexOf(id);
+  if(i === -1){
+    state.picks.push(id);
+    var c = calc();
+    if(c.n === 4) showStatus("🎉 That’s your 4 — full Custom Bundle at $49.50/mo after the free first month.");
+    else if(c.n === 11) showStatus("⭐ 11 apps — All Access ($99.50/mo, ALL 27) now beats counting. Your total updated below.");
+    else showStatus(byId[id].name + " picked (" + c.n + " total). Plan total: " + money(c.total) + "/mo after the free month.");
+  }else{
+    state.picks.splice(i, 1);
+    showStatus(byId[id].name + " removed from your picks.");
+  }
+  save(); renderAll();
+}
+function toggleOwn(id, checked){
+  var i = state.owned.indexOf(id);
+  if(checked && i === -1) state.owned.push(id);
+  if(!checked && i !== -1) state.owned.splice(i, 1);
+  save(); renderAll();
+  showStatus(checked ? ("⭐ " + byId[id].name + " pinned to My Modules.") : (byId[id].name + " unpinned from My Modules."));
+}
+
+document.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-action]") : null;
+  if(!btn || btn.tagName === "INPUT") return;
+  var action = btn.getAttribute("data-action");
+  var id = btn.getAttribute("data-id");
+  if(action === "teach" && byId[id]){
+    teachModule(byId[id], false);
+    document.querySelector(".chatcard").scrollIntoView({behavior:"smooth", block:"start"});
+  }else if(action === "pick" && byId[id]){
+    togglePick(id);
+  }else if(action === "reserve-pro"){
+    state.pro = true; save(); renderAll();
+    showStatus("★ Pro reserved — $19.99/mo only when it’s live and you confirm. No charge today.");
+    $("builderShelf").open = true;
+    $("builderShelf").scrollIntoView({behavior:"smooth", block:"start"});
+  }else if(action === "goto-builder"){
+    $("builderShelf").open = true;
+    $("builderShelf").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+});
+document.addEventListener("change", function(e){
+  var el = e.target;
+  if(el.getAttribute && el.getAttribute("data-action") === "own"){
+    toggleOwn(el.getAttribute("data-id"), el.checked);
+  }
+});
+
+$("chatform").addEventListener("submit", function(e){
+  e.preventDefault();
+  var input = $("chatinput");
+  handleChat(input.value);
+  input.value = "";
+  input.focus();
+});
+$("voiceBtn").addEventListener("click", function(){
+  proUpsell("You tapped Voice — that’s a Pro feature. Type for now; I’m a fast reader. 🎙");
+});
+$("runBtn").addEventListener("click", function(){
+  proUpsell("You tapped “Run it for me” — that’s Pro. Today I teach, you tap; Pro will do the tapping.");
+});
+$("proBadgeBtn").addEventListener("click", function(){ proUpsell(""); });
+
+$("creatorToggle").addEventListener("change", function(e){
+  state.creator = e.target.checked; save(); renderCalc();
+  showStatus(state.creator ? "🎬 Creator Bundle added — all 7 creator apps, +$49.99/mo." : "Creator Bundle removed.");
+});
+$("personalToggle").addEventListener("change", function(e){
+  state.personal = e.target.checked; save(); renderCalc();
+  showStatus(state.personal ? "🌱 Personal Bundle added — all 3 personal apps, +$19.99/mo." : "Personal Bundle removed.");
+});
+$("proToggle").addEventListener("change", function(e){
+  state.pro = e.target.checked; save(); renderCalc();
+  showStatus(state.pro ? "★ Pro reserved — $19.99/mo only when live and you confirm." : "Pro reservation removed.");
+});
+$("clearBtn").addEventListener("click", function(){
+  state.picks = []; state.creator = false; state.personal = false; state.pro = false;
+  save(); renderAll();
+  showStatus("Picks cleared. Owned modules kept — clear those with their checkboxes.");
+});
+$("copyPlanBtn").addEventListener("click", function(){
+  var text = planSummaryText();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(err){ ok = false; }
+    document.body.removeChild(ta);
+    if(ok) showStatus("📋 Plan summary copied — paste it anywhere.");
+    else showStatus("⚠️ Copy didn’t work on this device. Your plan is already written into the email button above — tap that instead.", "err");
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      showStatus("📋 Plan summary copied — paste it anywhere.");
+    }, fallback);
+  }else{
+    fallback();
+  }
+});
+
+/* ============ INIT ============ */
+load();
+renderAll();
+
+var CHIPS = ["Bundle price", "Payroll", "Missed call", "Video Creator", "Content Finder", "★ Pro", "BOGO", "Grandfather", "Free month", "Help"];
+$("chips").innerHTML = CHIPS.map(function(c){
+  return '<button type="button" class="chip" data-chip="' + esc(c) + '">' + esc(c) + "</button>";
+}).join("");
+$("chips").addEventListener("click", function(e){
+  var chip = e.target.closest ? e.target.closest("[data-chip]") : null;
+  if(chip) handleChat(chip.getAttribute("data-chip"));
+});
+
+addMsg("Let's begin, how can I be of service? 🇺🇸<br><br>" +
+  "I’m <b>ManBot</b> — one hub for all <b>27 modules</b>: 17 business, 7 creator, 3 personal. No separate downloads cluttering your screen.<br><br>" +
+  "Type a keyword and I’ll teach you step by step — try <b>payroll</b>, <b>missed call</b>, <b>video</b>, or <b>health</b>. " +
+  "Or ask me about the <b>bundle price</b>: pick any 4 apps for <b>$49.50/mo</b>, first Beta month <b>FREE</b> by email.<br><br>" +
+  "Standard ManBot teaches; <b>★ Pro</b> (run-it + voice, $19.99/mo) is reserve-only until it’s built — I’ll always tell you straight.", "bot");
+if(state.picks.length || state.owned.length || state.pro){
+  var c0 = calc();
+  addMsg("Welcome back! 👋 Your saved plan is still here: <b>" + esc(c0.planName) + "</b>" +
+    (state.picks.length ? " (" + state.picks.length + " picked)" : "") +
+    (state.owned.length ? ", " + state.owned.length + " module(s) pinned to My Modules" : "") +
+    (state.pro ? ", ★ Pro reserved" : "") +
+    " — " + money(c0.total) + "/mo after the free first month.", "bot");
+}
+</script>
+</body>
+</html>
