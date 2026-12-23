@@ -349,18 +349,57 @@ footer .stars{color:var(--red);letter-spacing:.5em}
         <div class="line" id="calcCreatorLine" style="display:none"><span>Creator Bundle (7 apps)</span><span class="amt">$49.99/mo</span></div>
         <div class="line" id="calcPersonalLine" style="display:none"><span>Personal Bundle (3 apps)</span><span class="amt">$19.99/mo</span></div>
         <div class="line" id="calcProLine" style="display:none"><span>★ Pro add-on (not built yet — reserve only)</span><span class="amt">$19.99/mo</span></div>
-        <div class="line"><span>First Beta month</span><span class="amt free">FREE — email to start</span></div>
+        <div class="line"><span>First Beta month</span><span class="amt free">FREE — start below</span></div>
         <div class="line total"><span>Then, per month</span><span class="amt" id="calcTotal">$49.50/mo</span></div>
         <div class="line fineprint" id="calcCompare" style="display:none"><span id="calcCompareText"></span></div>
       </div>
 
       <div class="cta-stack">
-        <a class="btn" id="emailStartBtn" href="mailto:aaron@manbotservices.com">✉️ Start my FREE Beta month by email</a>
+        <a class="btn" id="emailStartBtn" href="#betaSignup">✉️ Start my FREE Beta month</a>
         <button type="button" class="btn ghost" id="copyPlanBtn">Copy my plan summary</button>
         <button type="button" class="btn ghost" id="clearBtn">Clear my picks</button>
       </div>
-      <div class="warnbox">⚠️ <b>Promo codes:</b> Square checkout does <b>not</b> accept promo codes — that’s why there are no Square buttons here. Start by email and any promo code is honored manually and stacked with your free first month. Never pay a “code” price at a checkout that can’t apply it.</div>
-      <p class="fineprint">Your picks, owned modules, and Pro choice are saved in this browser on this device (localStorage) so your plan is still here when you come back. Nothing is sent anywhere until you tap the email button.</p>
+      <div class="warnbox">⚠️ <b>Promo codes:</b> Square checkout does <b>not</b> accept promo codes — that’s why there are no Square buttons here. Start with the signup form below — include any promo code and it is honored manually and stacked with your free first month. Never pay a “code” price at a checkout that can’t apply it.</div>
+      <p class="fineprint">Your picks, owned modules, and Pro choice are saved in this browser on this device (localStorage) so your plan is still here when you come back. Nothing is sent anywhere until you submit the signup form below.</p>
+    </div>
+  </details>
+
+
+<style id="bsuStyle">
+  .bsu-sub{font-size:1.05rem}
+  .bsu-form{display:grid;gap:14px;margin-top:6px}
+  .bsu-field{display:grid;gap:6px;font-weight:700;color:var(--navy);font-size:1rem;text-align:left}
+  .bsu-field input,.bsu-field select,.bsu-field textarea{font:inherit;font-weight:400;color:var(--ink);padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;width:100%}
+  .bsu-field input:focus,.bsu-field select:focus,.bsu-field textarea:focus{outline:3px solid var(--gold);border-color:var(--navy2)}
+  .bsu-btn{font-size:1.08rem;padding:14px 18px;width:100%}
+  .bsu-btn[disabled]{opacity:.6;cursor:wait}
+  .bsu-panel{border-radius:12px;padding:13px 15px;font-size:1.02rem;font-weight:600}
+  .bsu-ok{background:#e5f6ec;border:2px solid var(--ok);color:#0d5429}
+  .bsu-err{background:#fde8ea;border:2px solid var(--red);color:#7a0f1e}
+</style>
+<details class="shelf" id="betaSignup" open>
+    <summary>🚀 Start your FREE Beta month <span class="chev">▾</span></summary>
+    <div class="shelf-body">
+      <p class="bsu-sub">No card this month. Fill this out and ManBot gets you set up — watch your inbox for your welcome email.</p>
+      <form id="betaSignupForm" class="bsu-form">
+        <label class="bsu-field"><span>Full name</span><input id="bsuName" name="name" type="text" autocomplete="name" required></label>
+        <label class="bsu-field"><span>Email</span><input id="bsuEmail" name="email" type="email" autocomplete="email" required></label>
+        <label class="bsu-field"><span>Plan</span><select id="bsuPlan" name="plan">
+          <option>Custom Bundle — any 4 apps $49.50/mo</option>
+          <option>All Access — all 27 apps $99.50/mo</option>
+          <option>Creator Bundle $49.99/mo</option>
+          <option>Personal Bundle $19.99/mo</option>
+          <option>Video Creator $19.99/mo</option>
+          <option>One individual app — I'll name it in Notes</option>
+          <option>Not sure yet — help me pick</option>
+        </select></label>
+        <label class="bsu-field"><span>Promo code (optional)</span><input id="bsuPromo" name="promo_code" type="text" autocomplete="off" spellcheck="false"></label>
+        <label class="bsu-field"><span>Referral code (if a ManBot customer sent you)</span><input id="bsuReferral" name="referral_code" type="text" autocomplete="off" spellcheck="false"></label>
+        <label class="bsu-field"><span>Notes (optional)</span><textarea id="bsuNotes" name="notes" rows="3" placeholder="Which app(s) or anything else?"></textarea></label>
+        <button class="btn bsu-btn" id="bsuSubmit" type="submit">Start my FREE Beta month</button>
+        <div class="bsu-panel bsu-ok" id="bsuSuccess" role="status" hidden></div>
+        <div class="bsu-panel bsu-err" id="bsuError" role="alert" hidden></div>
+      </form>
     </div>
   </details>
 
@@ -731,9 +770,6 @@ function renderCalc(){
     $("calcCompare").style.display = "none";
   }
 
-  var subject = "ManBot — Start my FREE Beta month (" + c.planName + ")";
-  var body = "Hi Aaron,\n\nI’d like to start my free first Beta month.\n\n" + planSummaryText() + "\n\nName:\nBusiness (if any):\nBest phone:\n";
-  $("emailStartBtn").href = "mailto:aaron@manbotservices.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 }
 
 /* ============ TILES ============ */
@@ -836,7 +872,7 @@ var TOPICS = [
    addMsg("⭐ <b>Grandfather Clause:</b> the first <b>1,000</b> Bundle / All Access customers are locked in. When ManBot reaches <b>100,000 total downloads</b>, their price <b>halves forever</b> while they stay subscribed. Early loyalty, rewarded for good.", "bot"); }},
  {keys:["free month","free beta","free trial","first month","start","sign up","signup","join"], reply:function(){
    var c = calc();
-   addMsg("Your <b>first Beta month is FREE</b> — email to start, no card and no payment for month one. Your subscription begins month two at " + money(c.total) + "/mo on your current plan (<b>" + esc(c.planName) + "</b>), and promo codes stack on top. The green-light button is in the bundle builder, with your plan already written into the email." +
+   addMsg("Your <b>first Beta month is FREE</b> — start with the signup form, no card and no payment for month one. Your subscription begins month two at " + money(c.total) + "/mo on your current plan (<b>" + esc(c.planName) + "</b>), and promo codes stack on top. The green-light button is in the bundle builder — it opens the signup form with your plan already filled in." +
      '<div class="actions"><button type="button" class="btn small navy" data-action="goto-builder">Open the bundle builder</button></div>', "bot"); }},
  {keys:["promo","code","discount code","square","checkout","pay"], reply:function(){
    addMsg("⚠️ Important, so nobody gets burned: <b>Square checkout does not accept promo codes.</b> That’s why this hub has no Square buttons. Start by email instead — your free first month is set up by hand, and any promo code is honored manually and <b>stacks</b> with the free month (50% off month two, another free month, or a free year, depending on the code).", "bot"); }},
@@ -1110,6 +1146,79 @@ if(state.picks.length || state.owned.length || state.pro){
   if(reduce&&reduce.addEventListener)reduce.addEventListener('change',onMotionChange);
   if(reduce&&reduce.matches)placeStatic();else{setPhase('walk');render();}
   raf=requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+/* ===== Beta signup form — submits to ManBot signup processing ===== */
+(function(){
+  var form = document.getElementById('betaSignupForm');
+  if(!form) return;
+  var nameEl = document.getElementById('bsuName');
+  var emailEl = document.getElementById('bsuEmail');
+  var planEl = document.getElementById('bsuPlan');
+  var promoEl = document.getElementById('bsuPromo');
+  var refEl = document.getElementById('bsuReferral');
+  var notesEl = document.getElementById('bsuNotes');
+  var btn = document.getElementById('bsuSubmit');
+  var okPanel = document.getElementById('bsuSuccess');
+  var errPanel = document.getElementById('bsuError');
+  var BTN_TEXT = 'Start my FREE Beta month';
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var payload = {
+      name: nameEl.value.trim(),
+      email: emailEl.value.trim(),
+      plan: planEl.value,
+      promo_code: promoEl.value.trim(),
+      referral_code: refEl.value.trim(),
+      notes: notesEl.value.trim(),
+      _subject: 'New ManBot Beta signup',
+      _template: 'table'
+    };
+    btn.disabled = true;
+    btn.textContent = 'Sending\u2026';
+    okPanel.hidden = true;
+    errPanel.hidden = true;
+    fetch('https://formsubmit.co/ajax/manbot-signups@muse.ai', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      if(!r.ok) throw new Error('Signup send failed');
+      return r.json().catch(function(){ return {}; });
+    }).then(function(){
+      okPanel.textContent = "\u2705 You're in, " + payload.name + "! Your free Beta month starts today \u2014 your welcome email is on its way to " + payload.email + ". Questions? Text ManBot at +1 432-287-8344.";
+      okPanel.hidden = false;
+      btn.disabled = false;
+      btn.textContent = BTN_TEXT;
+    }).catch(function(){
+      errPanel.textContent = "Hmm, that didn't send \u2014 email aaron@manbotservices.com and we'll start you by hand.";
+      errPanel.hidden = false;
+      btn.disabled = false;
+      btn.textContent = BTN_TEXT;
+    });
+  });
+
+  /* Bundle builder start button prefills plan + notes from the customer's picks */
+  var startBtn = document.getElementById('emailStartBtn');
+  if(startBtn){
+    startBtn.addEventListener('click', function(){
+      try{
+        if(typeof calc === 'function' && typeof state !== 'undefined'){
+          var c = calc();
+          var val = 'Not sure yet \u2014 help me pick';
+          if(c.allAccess) val = 'All Access \u2014 all 27 apps $99.50/mo';
+          else if(c.n === 0 && state.creator && !state.personal) val = 'Creator Bundle $49.99/mo';
+          else if(c.n === 0 && state.personal && !state.creator) val = 'Personal Bundle $19.99/mo';
+          else if(c.n === 1) val = "One individual app \u2014 I'll name it in Notes";
+          else if(c.n >= 2) val = 'Custom Bundle \u2014 any 4 apps $49.50/mo';
+          planEl.value = val;
+          if(typeof planSummaryText === 'function') notesEl.value = planSummaryText();
+        }
+      }catch(err){}
+    });
+  }
 })();
 </script>
 </body>
